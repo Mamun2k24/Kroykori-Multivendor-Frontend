@@ -7,9 +7,9 @@ export function printBrandedInvoice(invoice, options = {}) {
   }
 
   const brand = {
-    name: "Kroykori Mart",
+    name: "Kroykori.com",
     slogan: "Trusted products, great deals and easy shopping",
-    address: "Bhola Sadar, Bhola, Bangladesh",
+    address: "Badda Link Road, Dhaka Bangladesh",
     phone: "+8801714457750",
     email: "Kroykori.shopping@gmail.com",
 
@@ -119,42 +119,93 @@ export function printBrandedInvoice(invoice, options = {}) {
     return shortId ? `Kroykori-${shortId.toUpperCase()}` : "Kroykori-INVOICE";
   };
 
-  const getCustomer = () => {
-    const customer =
-      invoice.customer ||
-      invoice.customerInfo ||
+  // const getCustomer = () => {
+  //   const customer =
+  //     invoice.customer ||
+  //     invoice.customerInfo ||
+  //     invoice.shippingAddress ||
+  //     {};
+
+  //   const user = invoice.userId || invoice.user || {};
+
+  //   return {
+  //     name:
+  //       customer.name ||
+  //       customer.fullName ||
+  //       user.name ||
+  //       user.fullName ||
+  //       "Guest Customer",
+
+  //     mobile:
+  //       customer.mobile ||
+  //       customer.phone ||
+  //       customer.phoneNumber ||
+  //       user.mobile ||
+  //       user.phone ||
+  //       "—",
+
+  //     email: customer.email || user.email || "—",
+
+  //     address: formatAddress(
+  //       customer.address ||
+  //         customer.fullAddress ||
+  //         invoice.shippingAddress ||
+  //         invoice.deliveryAddress ||
+  //         invoice.address
+  //     ),
+  //   };
+  // };
+
+const getCustomer = () => {
+  // Get populated order details
+  const order =
+    invoice.orderId &&
+    typeof invoice.orderId === "object"
+      ? invoice.orderId
+      : {};
+
+  const orderCustomer = order.customer || {};
+
+  const customer =
+    invoice.customer ||
+    invoice.customerInfo ||
+    invoice.shippingAddress ||
+    {};
+
+  const user = invoice.userId || invoice.user || {};
+
+  return {
+    name:
+      orderCustomer.name ||
+      customer.name ||
+      customer.fullName ||
+      user.name ||
+      "Guest Customer",
+
+    mobile:
+      orderCustomer.mobile ||
+      customer.mobile ||
+      customer.phone ||
+      customer.phoneNumber ||
+      user.mobile ||
+      "—",
+
+    email:
+      orderCustomer.email ||
+      customer.email ||
+      user.email ||
+      "—",
+
+    address: formatAddress(
+      order.address ||
+      customer.address ||
+      customer.fullAddress ||
       invoice.shippingAddress ||
-      {};
-
-    const user = invoice.userId || invoice.user || {};
-
-    return {
-      name:
-        customer.name ||
-        customer.fullName ||
-        user.name ||
-        user.fullName ||
-        "Guest Customer",
-
-      mobile:
-        customer.mobile ||
-        customer.phone ||
-        customer.phoneNumber ||
-        user.mobile ||
-        user.phone ||
-        "—",
-
-      email: customer.email || user.email || "—",
-
-      address: formatAddress(
-        customer.address ||
-          customer.fullAddress ||
-          invoice.shippingAddress ||
-          invoice.deliveryAddress ||
-          invoice.address
-      ),
-    };
+      invoice.deliveryAddress ||
+      invoice.address
+    ),
   };
+};
 
   const rawItems =
     invoice.items ||
@@ -366,7 +417,7 @@ export function printBrandedInvoice(invoice, options = {}) {
           content="width=device-width, initial-scale=1.0"
         />
 
-        <title>${escapeHtml(invoiceCode)} | Kroykori Mart</title>
+        <title>${escapeHtml(invoiceCode)} | Kroykori.com</title>
 
         <style>
           :root {
@@ -1053,7 +1104,7 @@ export function printBrandedInvoice(invoice, options = {}) {
 
                 <p>
                   This invoice was generated electronically
-                  by Kroykori Mart.
+                  by Kroykori.com.
                 </p>
               </div>
 
@@ -1126,7 +1177,7 @@ export function printBrandedInvoice(invoice, options = {}) {
             <div class="terms">
               <strong>Terms & Conditions:</strong>
               Products can be returned or replaced according to
-              Kroykori Mart's return policy. Please keep this invoice
+              Kroykori.com's return policy. Please keep this invoice
               for return, replacement, warranty and support.
             </div>
 
@@ -1143,7 +1194,7 @@ export function printBrandedInvoice(invoice, options = {}) {
             <footer class="footer">
               <div>
                 <p class="thank-you">
-                  Thank you for shopping with Kroykori Mart!
+                  Thank you for shopping with Kroykori.com!
                 </p>
 
                 <p class="footer-text">

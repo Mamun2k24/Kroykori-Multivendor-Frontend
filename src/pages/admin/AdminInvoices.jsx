@@ -85,23 +85,37 @@ export default function AdminInvoices() {
       : "Kroykori-INVOICE";
   };
 
-  const getCustomerName = (invoice) =>
-    invoice.customer?.name ||
-    invoice.customerInfo?.name ||
-    invoice.userId?.name ||
-    invoice.user?.name ||
-    "Guest Customer";
 
-  const getCustomerMobile = (invoice) =>
-    invoice.customer?.mobile ||
-    invoice.customer?.phone ||
-    invoice.customerInfo?.mobile ||
-    invoice.userId?.mobile ||
-    invoice.userId?.phone ||
-    invoice.user?.mobile ||
-    "—";
+  
+const getCustomerName = (invoice) =>
+  invoice.orderId?.customer?.name ||
+  invoice.customer?.name ||
+  invoice.customerInfo?.name ||
+  invoice.userId?.name ||
+  invoice.user?.name ||
+  "Guest Customer";
 
-  const loadInvoices = async () => {
+const getCustomerMobile = (invoice) =>
+  invoice.orderId?.customer?.mobile ||
+  invoice.customer?.mobile ||
+  invoice.customerInfo?.mobile ||
+  invoice.userId?.mobile ||
+  invoice.user?.mobile ||
+  "—";
+
+const getCustomerAddress = (invoice) =>
+  invoice.orderId?.address ||
+  invoice.customer?.address ||
+  invoice.address ||
+  "—";
+
+  
+  
+  
+  
+  
+  
+    const loadInvoices = async () => {
     setLoading(true);
     setError("");
 
@@ -217,13 +231,13 @@ export default function AdminInvoices() {
   const printInvoice = (invoice) => {
     printBrandedInvoice(invoice, {
       brand: {
-        name: "Kroykori Mart",
+        name: "Kroykori.com",
 
         slogan:
           "Trusted products, great deals and easy shopping",
 
         address:
-          "Bhola Sadar, Bhola, Bangladesh",
+          "Badda Link Road, Dhaka Bangladesh",
 
         phone: "+8801714457750",
 
@@ -457,7 +471,7 @@ export default function AdminInvoices() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">
-              Kroykori Mart Invoices
+              Kroykori.com Invoices
             </h1>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -748,19 +762,24 @@ export default function AdminInvoices() {
                           </div>
                         </td>
 
-                        <td className="px-4 py-4">
-                          <div className="font-semibold text-slate-800">
-                            {getCustomerName(
-                              invoice
-                            )}
-                          </div>
+                        
+<td className="px-4 py-4">
+  {/* Customer Name */}
+  <div className="font-semibold text-slate-800">
+    {getCustomerName(invoice)}
+  </div>
 
-                          <div className="mt-1 text-xs text-slate-500">
-                            {getCustomerMobile(
-                              invoice
-                            )}
-                          </div>
-                        </td>
+  {/* Customer Mobile */}
+  <div className="mt-1 text-xs text-slate-500">
+    {getCustomerMobile(invoice)}
+  </div>
+
+  {/* Customer Address */}
+  <div className="mt-1 text-[11px] text-slate-400 max-w-[240px] break-words">
+    {getCustomerAddress(invoice)}
+  </div>
+</td>
+                            
 
                         <td className="whitespace-nowrap px-4 py-4 font-bold text-slate-900">
                           {currency(totalAmount)}

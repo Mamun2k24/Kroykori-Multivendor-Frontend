@@ -31,14 +31,14 @@ const fmtBDT = (value) =>
 const fmtBDDateTime = (date) =>
   date
     ? new Intl.DateTimeFormat("en-GB", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-        timeZone: "Asia/Dhaka",
-      }).format(new Date(date))
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Asia/Dhaka",
+    }).format(new Date(date))
     : "—";
 
 const getBaseUrl = () => {
@@ -57,8 +57,8 @@ const getAuthHeaders = () => {
 
   return token
     ? {
-        Authorization: `Bearer ${token}`,
-      }
+      Authorization: `Bearer ${token}`,
+    }
     : {};
 };
 
@@ -152,8 +152,8 @@ export default function ConfirmOrders() {
       )
         ? response.data
         : response.data?.orders ||
-          response.data?.items ||
-          [];
+        response.data?.items ||
+        [];
 
       setOrders(
         list.slice().sort(
@@ -176,8 +176,8 @@ export default function ConfirmOrders() {
           Array.isArray(response.data)
             ? response.data
             : response.data?.orders ||
-              response.data?.items ||
-              [];
+            response.data?.items ||
+            [];
 
         const confirmedOrders =
           allOrders
@@ -188,7 +188,7 @@ export default function ConfirmOrders() {
               ].includes(
                 String(
                   order?.orderStatus ||
-                    "",
+                  "",
                 ).toLowerCase(),
               ),
             )
@@ -212,7 +212,7 @@ export default function ConfirmOrders() {
         toast.error(
           fallbackError?.response?.data
             ?.message ||
-            "Failed to load confirmed orders",
+          "Failed to load confirmed orders",
         );
 
         setOrders([]);
@@ -276,8 +276,9 @@ export default function ConfirmOrders() {
 
   const openShippingModal = (order) => {
     setShippingOrder(order);
-    setCourierName("");
-    setTrackingCode("");
+    const courierCreated = order?.steadfast?.status === "created";
+    setCourierName(courierCreated ? "Steadfast" : "");
+    setTrackingCode(courierCreated ? (order.steadfast.trackingCode || "") : "");
   };
 
   const closeShippingModal = () => {
@@ -286,6 +287,31 @@ export default function ConfirmOrders() {
     setShippingOrder(null);
     setCourierName("");
     setTrackingCode("");
+  };
+
+  const sendToSteadfast = async (order) => {
+    if (!order?._id || busyId) return;
+    if (!window.confirm("Create a Steadfast courier entry for this order?")) return;
+
+    try {
+      setBusyId(order._id);
+      const baseUrl = getBaseUrl();
+      const response = await axios.post(
+        `${baseUrl}api/order/${order._id}/steadfast`,
+        {},
+        { headers: getAuthHeaders() },
+      );
+      toast.success(`Steadfast entry created: ${response.data.trackingCode}`);
+      setSelectedOrder(response.data.order);
+      await fetchConfirmedOrders();
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "Could not create Steadfast entry",
+        { autoClose: 5000 },
+      );
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const shipOrder = async () => {
@@ -347,7 +373,7 @@ export default function ConfirmOrders() {
       toast.error(
         error?.response?.data
           ?.message ||
-          "Failed to mark order as shipped",
+        "Failed to mark order as shipped",
       );
     } finally {
       setBusyId(null);
@@ -393,7 +419,7 @@ export default function ConfirmOrders() {
       toast.error(
         error?.response?.data
           ?.message ||
-          "Failed to cancel order",
+        "Failed to cancel order",
       );
     } finally {
       setBusyId(null);
@@ -575,7 +601,7 @@ export default function ConfirmOrders() {
                               .join(", ")}
 
                             {products.length >
-                            3
+                              3
                               ? "..."
                               : ""}
                           </p>
@@ -675,7 +701,7 @@ export default function ConfirmOrders() {
 
               {!loading &&
                 filteredOrders.length ===
-                  0 && (
+                0 && (
                   <tr>
                     <td
                       colSpan={7}
@@ -706,6 +732,7 @@ export default function ConfirmOrders() {
               selectedOrder,
             )
           }
+          onSendToSteadfast={() => sendToSteadfast(selectedOrder)}
           onCancel={() =>
             cancelOrder(
               selectedOrder,
@@ -750,6 +777,7 @@ function OrderDetailsModal({
   busy,
   onClose,
   onShip,
+  onSendToSteadfast,
   onCancel,
 }) {
   const products =
@@ -761,12 +789,12 @@ function OrderDetailsModal({
         total +
         Number(
           item?.lineTotal ||
-            Number(
-              item?.price || 0,
-            ) *
-              Number(
-                item?.quantity || 0,
-              ),
+          Number(
+            item?.price || 0,
+          ) *
+          Number(
+            item?.quantity || 0,
+          ),
         ),
       0,
     );
@@ -779,6 +807,7 @@ function OrderDetailsModal({
     "confirmed",
     "processing",
   ].includes(status);
+  const steadfastCreated = order?.steadfast?.status === "created";
 
   return (
     <div className="fixed inset-0 z-50">
@@ -886,21 +915,21 @@ function OrderDetailsModal({
                   const quantity =
                     Number(
                       item?.quantity ||
-                        0,
+                      0,
                     );
 
                   const unitPrice =
                     Number(
                       item?.finalPrice ||
-                        item?.price ||
-                        0,
+                      item?.price ||
+                      0,
                     );
 
                   const subtotal =
                     Number(
                       item?.lineTotal ||
-                        quantity *
-                          unitPrice,
+                      quantity *
+                      unitPrice,
                     );
 
                   return (
@@ -956,6 +985,16 @@ function OrderDetailsModal({
 
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
+              {steadfastCreated && (
+                <p className="mb-2 text-xs font-semibold text-indigo-700">
+                  Steadfast tracking: {order.steadfast.trackingCode}
+                </p>
+              )}
+              {order?.steadfast?.status === "needs_review" && (
+                <p className="mb-2 text-xs font-semibold text-amber-700">
+                  Check Steadfast portal before retrying this order.
+                </p>
+              )}
               <p className="text-sm text-gray-600">
                 Status:{" "}
                 <span className="font-medium capitalize text-gray-900">
@@ -1007,6 +1046,16 @@ function OrderDetailsModal({
           >
             <FiXCircle />
             Cancel
+          </button>
+
+          <button
+            type="button"
+            disabled={!canManage || busy || steadfastCreated || order?.steadfast?.status === "creating" || order?.steadfast?.status === "needs_review"}
+            onClick={onSendToSteadfast}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            <FiTruck />
+            {steadfastCreated ? "Sent to Steadfast" : "Send to Steadfast"}
           </button>
 
           <button

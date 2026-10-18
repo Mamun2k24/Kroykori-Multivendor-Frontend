@@ -531,7 +531,37 @@ function OrderDetailsModal({ order, busy, onClose, onConfirm, onCancel, fmtBDT, 
                       {img ? <img src={img} alt="" className="h-full w-full object-cover" /> : <FiPackage className="text-slate-300" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-slate-800 text-xs truncate">{name}</p>
+                      {/* <p className="font-bold text-slate-800 text-xs truncate">{name}</p> */}
+
+
+
+{/* Product Name */}
+<p className="font-bold text-slate-800 text-xs truncate">
+  {name}
+</p>
+
+
+{/* Customer Selected Size */}
+{it?.selectedSize?.trim() && (
+  <div className="flex items-center gap-1.5 mt-1">
+    <span className="text-[11px] font-medium text-slate-500">
+      Selected Size:
+    </span>
+
+    <span className="inline-flex items-center justify-center min-w-[25px] px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">
+      {it.selectedSize}
+    </span>
+  </div>
+)}
+
+
+
+
+
+
+
+
+                      
                       {expectedDelivery && (
                         <p className="text-[10px] font-semibold text-blue-600 flex items-center gap-1 mt-0.5">
                           <FiCalendar className="w-2.5 h-2.5" /> Delivery: {new Date(expectedDelivery).toLocaleDateString()}

@@ -284,8 +284,7 @@ const Buynow = () => {
 
     const orderData = {
       checkoutRequestId: checkoutRequestIdRef.current,
-      orderType: currentOrderType,
-      // Logged-in customer backend-এর req.user থেকে resolve হবে।
+      orderType: currentOrderType,      // Logged-in customer backend-এর req.user থেকে resolve হবে।
       userId: isAuthenticated ? user?.id || user?._id || null : null,
 
       // Token না থাকলেই কেবল guest checkout হবে।

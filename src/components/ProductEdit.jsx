@@ -36,7 +36,7 @@ const toNumOrUndef = (v) => {
 
 export default function ProductEdit({
   isOpen = true,
-  isClose = () => {},
+  isClose = () => { },
   product: productToEdit,
   refetch,
   onSuccess,
@@ -186,8 +186,8 @@ export default function ProductEdit({
       Array.isArray(fullProduct.productImage)
         ? fullProduct.productImage
         : fullProduct.productImage
-        ? [fullProduct.productImage]
-        : []
+          ? [fullProduct.productImage]
+          : []
     );
 
     const delivery = fullProduct.delivery || {};
@@ -315,6 +315,7 @@ export default function ProductEdit({
     setImageUrl((prev) => prev.filter((_, i) => i !== idx));
   };
 
+
   const buildPayload = () => {
     const orig = originalRef.current || {};
     const payload = {};
@@ -327,6 +328,7 @@ export default function ProductEdit({
       if (changed) payload[key] = val;
     };
 
+    // Category
     const categoryIds = selectedParentCategory
       ? selectedSubCategory
         ? [selectedParentCategory._id, selectedSubCategory._id]
@@ -351,6 +353,7 @@ export default function ProductEdit({
       orig.categoryName || "",
     );
 
+    // Prices
     const bp = toNumOrUndef(buyPrice);
     const rp = toNumOrUndef(regularPrice);
     const sp = toNumOrUndef(price);
@@ -359,8 +362,35 @@ export default function ProductEdit({
     if (rp !== undefined) push("regularPrice", rp, orig.regularPrice);
     if (sp !== undefined) push("price", sp, orig.price);
 
-    push("status", status, orig.status ?? "available");
+    // Quantity / Stock
+    const stockNumber = Number(stock);
 
+    push(
+      "stock",
+      stockNumber,
+      Number(orig.stock ?? 0),
+    );
+
+    // Automatically update product status
+    let finalStatus = status;
+
+    if (stockNumber === 0) {
+      finalStatus = "out_of_stock";
+    } else if (
+      Number(orig.stock ?? 0) === 0 &&
+      stockNumber > 0 &&
+      status === "out_of_stock"
+    ) {
+      finalStatus = "available";
+    }
+
+    push(
+      "status",
+      finalStatus,
+      orig.status ?? "available",
+    );
+
+    // Delivery
     const delivery = {
       type: deliveryType,
       area:
@@ -373,6 +403,7 @@ export default function ProductEdit({
 
     push("delivery", delivery, orig.delivery || {});
 
+    // Pre-book
     const preBook = {
       enabled: preBookEnabled,
       expectedDeliveryDate: preBookDate || null,
@@ -385,11 +416,19 @@ export default function ProductEdit({
 
     push("preBook", preBook, orig.preBook || {});
 
+    // Product details
     push("details", cleanMultiline(details), cleanMultiline(orig.details));
-    push("longDetails", String(longDetailsHtml || "").trim(), String(orig.longDetails || "").trim());
 
+    push(
+      "longDetails",
+      String(longDetailsHtml || "").trim(),
+      String(orig.longDetails || "").trim(),
+    );
+
+    // Images
     push("productImage", imageUrl, orig.productImage ?? []);
 
+    // Size and variations
     const filteredSW = sizeWeights
       .map((row) => ({ size: String(row.size || "").trim() }))
       .filter((row) => row.size);
@@ -409,6 +448,7 @@ export default function ProductEdit({
 
     return payload;
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -714,8 +754,8 @@ export default function ProductEdit({
                 <input
                   type="number"
                   min="0"
+                  step="1"
                   value={stock}
-                  readOnly
                   onChange={(e) => setStock(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300"
                 />
@@ -840,15 +880,13 @@ export default function ProductEdit({
                       <div
                         key={clr._id || value}
                         onClick={() => toggleColor(value)}
-                        className={`flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-gray-50 ${
-                          active ? "bg-blue-50" : ""
-                        }`}
+                        className={`flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-gray-50 ${active ? "bg-blue-50" : ""
+                          }`}
                       >
                         <span className="text-sm">{clr.name}</span>
                         <span
-                          className={`w-5 h-5 rounded-full border ${
-                            active ? "ring ring-blue-400" : ""
-                          }`}
+                          className={`w-5 h-5 rounded-full border ${active ? "ring ring-blue-400" : ""
+                            }`}
                           style={{ background: clr.code }}
                         />
                       </div>
